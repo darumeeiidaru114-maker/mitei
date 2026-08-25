@@ -2,10 +2,10 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { Button, GroupBox, TextArea, TextInput, Window } from "@/components/win98";
-import { useLocalStorageState } from "@/hooks/useLocalStorageState";
+import { useFirebaseList } from "@/hooks/useFirebaseList";
 import { cn } from "@/lib/cn";
 
-const STORAGE_KEY = "ad-heaven-guestbook";
+const DB_PATH = "guestbook";
 
 function formatDate(date: Date) {
   const mm = String(date.getMonth() + 1).padStart(2, "0");
@@ -19,7 +19,7 @@ interface GuestbookWindowProps {
 }
 
 export function GuestbookWindow({ className, onClose }: GuestbookWindowProps) {
-  const [entries, setEntries] = useLocalStorageState<string[]>(STORAGE_KEY, []);
+  const { items: entries, add } = useFirebaseList<string>(DB_PATH);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
 
@@ -27,7 +27,7 @@ export function GuestbookWindow({ className, onClose }: GuestbookWindowProps) {
     const trimmedName = name.trim();
     const trimmedMessage = message.trim();
     if (!trimmedName || !trimmedMessage) return;
-    setEntries((prev) => [`[${formatDate(new Date())}] ${trimmedName}: ${trimmedMessage}`, ...prev]);
+    add(`[${formatDate(new Date())}] ${trimmedName}: ${trimmedMessage}`);
     setName("");
     setMessage("");
   };
@@ -48,7 +48,7 @@ export function GuestbookWindow({ className, onClose }: GuestbookWindowProps) {
       <TextArea
         readOnly
         rows={4}
-        value={entries.length ? entries.join("\n") : "아직 방명록이 없어요. 첫 메시지를 남겨보세요~"}
+        value={entries.length ? [...entries].reverse().join("\n") : "아직 방명록이 없어요. 첫 메시지를 남겨보세요~"}
         className="mb-1 w-full text-[10px]"
       />
 
