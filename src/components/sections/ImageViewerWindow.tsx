@@ -21,6 +21,7 @@ const IMAGES = [
   { alt: "gallery 06", src: "/images/gallery/gallery-06.jpeg", type: "image", width: 1447, height: 1207 },
   { alt: "gallery 07", src: "/images/gallery/gallery-07.jpeg", type: "image", width: 3000, height: 1686 },
   { alt: "gallery 08", src: "/images/gallery/gallery-08.mp4", type: "video", width: 1280, height: 720 },
+  { alt: "gallery 09", src: "/images/gallery/gallery-09.png", type: "image", width: 1722, height: 1355 },
 ] as const;
 
 interface ImageViewerWindowProps {
