@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/win98";
+import { useFirebaseList } from "@/hooks/useFirebaseList";
 import { useLocalStorageState } from "@/hooks/useLocalStorageState";
 import { cn } from "@/lib/cn";
 
 const PASSWORD = "mitei1999";
-// Bumped key suffix (-v2) so any previously stored nickname/messages are abandoned
-// and every visitor starts from a clean chat under the new password.
+// Which persona this browser is chatting as — a per-device choice, not shared data.
 const NICKNAME_KEY = "ad-heaven-sync-nickname-v2";
-const MESSAGES_KEY = "ad-heaven-sync-messages-v2";
+const MESSAGES_DB_PATH = "coupleChat";
 
 const ALLOWED_NICKNAMES = ["wingsofderaison", "kitethegenius"];
 
@@ -44,7 +44,7 @@ export function CoupleSyncChat() {
 
   const [nickname, setNickname] = useLocalStorageState<string>(NICKNAME_KEY, "");
 
-  const [messages, setMessages] = useLocalStorageState<ChatMessage[]>(MESSAGES_KEY, []);
+  const { items: messages, add: addMessage } = useFirebaseList<ChatMessage>(MESSAGES_DB_PATH);
   const [messageInput, setMessageInput] = useState("");
 
   const logRef = useRef<HTMLDivElement>(null);
@@ -65,7 +65,7 @@ export function CoupleSyncChat() {
   const handleSend = () => {
     const trimmed = messageInput.trim();
     if (!trimmed || !nickname) return;
-    setMessages((prev) => [...prev, { nickname, text: trimmed, time: formatTime(new Date()) }]);
+    addMessage({ nickname, text: trimmed, time: formatTime(new Date()) });
     setMessageInput("");
   };
 
@@ -126,6 +126,16 @@ export function CoupleSyncChat() {
             </div>
           ))
         )}
+      </div>
+      <div className="flex items-center justify-between">
+        <span className="text-[9px] text-neutral-500">{nickname}로 접속 중</span>
+        <button
+          type="button"
+          onClick={() => setNickname("")}
+          className="text-[9px] text-neutral-500 underline"
+        >
+          닉네임 변경
+        </button>
       </div>
       <div className="flex gap-1">
         <input
