@@ -1,69 +1,132 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { CrtOverlay } from "@/components/desktop/CrtOverlay";
+import { CursorParticles } from "@/components/desktop/CursorParticles";
+import {
+  ConsoleWindow,
+  GuestbookWindow,
+  ImageViewerWindow,
+  MainHubWindow,
+  ProfileCardWindow,
+  StandingsWindow,
+  type ConsoleAppItem,
+} from "@/components/sections";
+
+const WINDOW_META = {
+  standings: { icon: "💬", label: "chat" },
+  diary: { icon: "📸", label: "gallery" },
+  guestbook: { icon: "📖", label: "Guestbook.exe" },
+  profile1: { icon: "✦", label: "wingsofderaison.profile" },
+  profile2: { icon: "✦", label: "kitethegenius.profile" },
+} as const;
+
+type WindowId = keyof typeof WINDOW_META;
 
 export default function Home() {
+  const [open, setOpen] = useState<Record<WindowId, boolean>>({
+    standings: true,
+    diary: true,
+    guestbook: true,
+    profile1: true,
+    profile2: true,
+  });
+
+  const toggle = (id: WindowId) => setOpen((prev) => ({ ...prev, [id]: !prev[id] }));
+  const close = (id: WindowId) => setOpen((prev) => ({ ...prev, [id]: false }));
+
+  const consoleItems: ConsoleAppItem[] = (Object.keys(WINDOW_META) as WindowId[]).map((id) => ({
+    id,
+    icon: WINDOW_META[id].icon,
+    label: WINDOW_META[id].label,
+    open: open[id],
+    onToggle: () => toggle(id),
+  }));
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <>
+      <CrtOverlay />
+      <CursorParticles />
+      <div className="relative w-full p-4 md:h-screen md:overflow-hidden md:p-5">
+        <div className="flex flex-col gap-4 md:contents">
+          {/* Always-on dock: hub + console, left-aligned, stacked, not closable */}
+          <div className="flex flex-col items-start gap-4 md:absolute md:top-[2%] md:left-[2%] md:z-[30]">
+            <MainHubWindow className="w-full md:w-[440px]" />
+            <ConsoleWindow items={consoleItems} className="w-full md:w-[440px]" />
+          </div>
+
+          {open.standings && (
+            <StandingsWindow
+              onClose={() => close("standings")}
+              className="md:absolute md:top-[6%] md:left-[38%] md:z-[11]"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          )}
+
+          {open.diary && (
+            <ImageViewerWindow
+              onClose={() => close("diary")}
+              className="md:absolute md:top-[13%] md:left-[42%] md:z-[12]"
+            />
+          )}
+
+          {open.guestbook && (
+            <GuestbookWindow
+              onClose={() => close("guestbook")}
+              className="md:absolute md:top-[20%] md:left-[46%] md:z-[13]"
+            />
+          )}
+
+          {open.profile1 && (
+            <ProfileCardWindow
+              onClose={() => close("profile1")}
+              idNumber="017"
+              name="wingsofderaison"
+              faction="土岐川 マスミ"
+              titleGradientClassName="bg-linear-to-r from-[#ff6600] to-[#ff6600]"
+              headerFrom="#ff6600"
+              headerTo="#ff6600"
+              avatarFrom="#ff6600"
+              avatarTo="#ff6600"
+              avatarGlyph="w"
+              avatarImageSrc="/images/profile-pinktears.jpeg"
+              info={[
+                { label: "名前", value: "土岐川 マスミ" },
+                { label: "年生-組", value: "3 - A" },
+                { label: "部活", value: "コンピュータ部" },
+              ]}
+              joinDate="2023.10.02"
+              progressText="LVUP"
+              progressLit={3}
+              className="md:absolute md:top-[27%] md:left-[50%] md:z-[14]"
+            />
+          )}
+
+          {open.profile2 && (
+            <ProfileCardWindow
+              onClose={() => close("profile2")}
+              idNumber="005"
+              name="kitethegenius"
+              faction="伊藤 季訂"
+              titleGradientClassName="bg-linear-to-r from-[#aca2ff] to-[#aca2ff]"
+              headerFrom="#aca2ff"
+              headerTo="#aca2ff"
+              avatarFrom="#33418f"
+              avatarTo="#7fa5e0"
+              avatarGlyph="k"
+              avatarImageSrc="/images/profile-darklord.jpeg"
+              info={[
+                { label: "名前", value: "伊藤 季訂" },
+                { label: "年生-組", value: "1 - A" },
+                { label: "部活", value: "コンピュータ部" },
+              ]}
+              joinDate="2023.08.05"
+              progressText="LVMAX"
+              progressLit={5}
+              className="md:absolute md:top-[34%] md:left-[55%] md:z-[16]"
+            />
+          )}
         </div>
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

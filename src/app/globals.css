@@ -1,26 +1,280 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ------------------------------------------------------------------ */
+/* Fonts                                                               */
+/* 국문(한글)은 Galmuri14, 영문은 기존 Win98 시스템 폰트 스택을 유지한다.   */
+/* 폰트 스택 순서상 라틴 글리프는 Tahoma 계열에서 먼저 매칭되고,          */
+/* 한글 글리프가 없는 폰트는 자동으로 건너뛰어 Galmuri14 로 폴백된다.      */
+/* ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Galmuri14";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local("Galmuri14 Regular"),
+    url("/fonts/Galmuri14.woff2") format("woff2");
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  /* Win98 system chrome */
+  --color-sys-face: #c0c0c0;
+  --color-sys-light: #ffffff;
+  --color-sys-shadow: #808080;
+  --color-sys-dark-shadow: #000000;
+  --color-sys-text: #000000;
+
+  /* Angel faction */
+  --color-angel-base: #ffd1dc;
+  --color-angel-active: #ffb6c1;
+  --color-angel-grad-start: #ff85a2;
+  --color-angel-grad-end: #ffb6c1;
+  --color-angel-bg: #fff0f5;
+
+  /* Devil faction */
+  --color-devil-base: #c6e2ff;
+  --color-devil-active: #a2c2e1;
+  --color-devil-grad-start: #5a8ebf;
+  --color-devil-grad-end: #8caece;
+  --color-devil-bg: #f0f8ff;
+
+  /* Gold (hub window) */
+  --color-gold-base: #fff4bf;
+  --color-gold-active: #ffe873;
+  --color-gold-grad-start: #fcd200;
+  --color-gold-grad-end: #ffe873;
+  --color-gold-bg: #fffbe6;
+
+  /* Neutral / inactive */
+  --color-inactive-grad-start: #808080;
+  --color-inactive-grad-end: #c0c0c0;
+  --color-inactive-text: #dfdfdf;
+  --color-neutral-grad-start: #0a246a;
+  --color-neutral-grad-end: #a6caf0;
+
+  /* Fonts */
+  --font-win: "Tahoma", "MS Sans Serif", "Arial", "Galmuri14", sans-serif;
+  --font-win-mono: "Courier New", "Galmuri14", monospace;
+
+  --animate-scroll-left: scroll-left 15s linear infinite;
+
+  --breakpoint-xs: 480px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes scroll-left {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    box-sizing: border-box;
+    cursor: default;
+  }
+
+  html,
+  body {
+    height: 100%;
+    width: 100%;
+  }
+
+  body {
+    background-color: #000000;
+    background-image:
+      linear-gradient(to top, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 32%),
+      linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+      url("/images/hero-background.jpeg");
+    background-repeat: no-repeat, no-repeat, no-repeat;
+    background-position:
+      center bottom,
+      center,
+      center;
+    background-size:
+      auto,
+      auto,
+      cover;
+    background-attachment: fixed, fixed, fixed;
+    font-family: var(--font-win);
+    font-size: 11px;
+    color: var(--color-sys-text);
+    -webkit-font-smoothing: none;
+    text-rendering: geometricPrecision;
+  }
+
+  input,
+  textarea {
+    cursor: text;
+  }
+
+  button {
+    cursor: default;
+  }
+}
+
+@layer components {
+  /* Raised 3D bevel (windows, toolbars) */
+  .win98-outset {
+    border-top: 2px solid var(--color-sys-light);
+    border-left: 2px solid var(--color-sys-light);
+    border-right: 2px solid var(--color-sys-dark-shadow);
+    border-bottom: 2px solid var(--color-sys-dark-shadow);
+    box-shadow:
+      inset -1px -1px var(--color-sys-shadow),
+      inset 1px 1px var(--color-sys-face);
+    background: var(--color-sys-face);
+  }
+
+  /* Recessed 3D bevel (text fields, viewers) */
+  .win98-inset {
+    border-top: 2px solid var(--color-sys-shadow);
+    border-left: 2px solid var(--color-sys-shadow);
+    border-right: 2px solid var(--color-sys-light);
+    border-bottom: 2px solid var(--color-sys-light);
+    box-shadow:
+      inset -1px -1px var(--color-sys-face),
+      inset 1px 1px var(--color-sys-dark-shadow);
+    background: #ffffff;
+  }
+
+  /* Fieldset-style grouping box with a floating legend */
+  .win98-group {
+    border-top: 1px solid var(--color-sys-shadow);
+    border-left: 1px solid var(--color-sys-shadow);
+    border-right: 1px solid var(--color-sys-light);
+    border-bottom: 1px solid var(--color-sys-light);
+    border-radius: 2px;
+    padding: 8px;
+    position: relative;
+    margin-top: 8px;
+  }
+
+  .win98-group-legend {
+    position: absolute;
+    top: -7px;
+    left: 8px;
+    background: var(--color-sys-face);
+    padding: 0 4px;
+    color: var(--color-sys-text);
+  }
+
+  .win98-btn {
+    font-family: var(--font-win);
+    font-size: 11px;
+    padding: 3px 8px;
+    color: var(--color-sys-text);
+    background: var(--color-sys-face);
+    border-top: 2px solid var(--color-sys-light);
+    border-left: 2px solid var(--color-sys-light);
+    border-right: 2px solid var(--color-sys-dark-shadow);
+    border-bottom: 2px solid var(--color-sys-dark-shadow);
+    box-shadow:
+      inset -1px -1px var(--color-sys-shadow),
+      inset 1px 1px var(--color-sys-face);
+  }
+
+  .win98-btn:active {
+    border-top: 2px solid var(--color-sys-dark-shadow);
+    border-left: 2px solid var(--color-sys-dark-shadow);
+    border-right: 2px solid var(--color-sys-light);
+    border-bottom: 2px solid var(--color-sys-light);
+    box-shadow: inset 1px 1px var(--color-sys-shadow);
+    padding: 4px 7px 2px 9px;
+  }
+
+  .win98-titlebtn {
+    width: 16px;
+    height: 14px;
+    background: var(--color-sys-face);
+    border-top: 1px solid var(--color-sys-light);
+    border-left: 1px solid var(--color-sys-light);
+    border-right: 1px solid var(--color-sys-dark-shadow);
+    border-bottom: 1px solid var(--color-sys-dark-shadow);
+    box-shadow: inset -1px -1px var(--color-sys-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    color: var(--color-sys-text);
+    padding-bottom: 2px;
+  }
+
+  .win98-titlebtn:active {
+    border-top: 1px solid var(--color-sys-dark-shadow);
+    border-left: 1px solid var(--color-sys-dark-shadow);
+    border-right: 1px solid var(--color-sys-light);
+    border-bottom: 1px solid var(--color-sys-light);
+    box-shadow: inset 1px 1px var(--color-sys-shadow);
+    padding-top: 1px;
+    padding-left: 1px;
+  }
+
+  .win98-input {
+    font-family: var(--font-win-mono);
+    font-size: 11px;
+    padding: 2px 4px;
+    background: #ffffff;
+    border-top: 2px solid var(--color-sys-shadow);
+    border-left: 2px solid var(--color-sys-shadow);
+    border-right: 2px solid var(--color-sys-light);
+    border-bottom: 2px solid var(--color-sys-light);
+    box-shadow: inset 1px 1px var(--color-sys-dark-shadow);
+    outline: none;
+    color: var(--color-sys-text);
+  }
+
+  .win98-media-btn {
+    border-top: 1px solid var(--color-sys-light);
+    border-left: 1px solid var(--color-sys-light);
+    border-right: 1px solid var(--color-sys-dark-shadow);
+    border-bottom: 1px solid var(--color-sys-dark-shadow);
+    background: var(--color-sys-face);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .win98-media-btn:active {
+    border-top: 1px solid var(--color-sys-dark-shadow);
+    border-left: 1px solid var(--color-sys-dark-shadow);
+    border-right: 1px solid var(--color-sys-light);
+    border-bottom: 1px solid var(--color-sys-light);
+    padding-top: 2px;
+    padding-left: 2px;
+  }
+
+  .win98-scrollbar {
+    scrollbar-width: auto;
+  }
+
+  .win98-scrollbar::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+    background: var(--color-sys-face);
+  }
+
+  .win98-scrollbar::-webkit-scrollbar-button:single-button {
+    display: block;
+    height: 16px;
+    width: 16px;
+    background-color: var(--color-sys-face);
+    border-top: 1px solid var(--color-sys-light);
+    border-left: 1px solid var(--color-sys-light);
+    border-right: 1px solid var(--color-sys-dark-shadow);
+    border-bottom: 1px solid var(--color-sys-dark-shadow);
+    box-shadow: inset -1px -1px var(--color-sys-shadow);
+  }
+
+  .win98-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--color-sys-face);
+    border-top: 2px solid var(--color-sys-light);
+    border-left: 2px solid var(--color-sys-light);
+    border-right: 2px solid var(--color-sys-dark-shadow);
+    border-bottom: 2px solid var(--color-sys-dark-shadow);
+  }
 }
