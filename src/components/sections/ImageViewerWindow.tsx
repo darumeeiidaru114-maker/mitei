@@ -11,21 +11,17 @@ const MENU_ITEMS = [
   { label: "굽기", mnemonic: "B" },
 ];
 
-/** Placeholder gallery — drop real photos in here and the nav buttons will cycle through them. */
+/** width/height are each file's native pixel dimensions, used to size the viewer to match. */
 const IMAGES = [
-  {
-    alt: "파스텔 하늘 배경",
-    src: "https://images.pexels.com/photos/1287145/pexels-photo-1287145.jpeg?auto=compress&cs=tinysrgb&w=400&q=80",
-  },
-  {
-    alt: "은하수가 보이는 밤 호수",
-    src: "https://images.pexels.com/photos/1252869/pexels-photo-1252869.jpeg?auto=compress&cs=tinysrgb&w=400&q=80",
-  },
-  {
-    alt: "안개 낀 산봉우리",
-    src: "https://images.pexels.com/photos/1287092/pexels-photo-1287092.jpeg?auto=compress&cs=tinysrgb&w=400&q=80",
-  },
-];
+  { alt: "gallery 01", src: "/images/gallery/gallery-01.jpeg", type: "image", width: 1267, height: 814 },
+  { alt: "gallery 02", src: "/images/gallery/gallery-02.png", type: "image", width: 1700, height: 2329 },
+  { alt: "gallery 03", src: "/images/gallery/gallery-03.jpeg", type: "image", width: 2800, height: 2100 },
+  { alt: "gallery 04", src: "/images/gallery/gallery-04.png", type: "image", width: 2752, height: 2064 },
+  { alt: "gallery 05", src: "/images/gallery/gallery-05.png", type: "image", width: 1435, height: 1080 },
+  { alt: "gallery 06", src: "/images/gallery/gallery-06.jpeg", type: "image", width: 1447, height: 1207 },
+  { alt: "gallery 07", src: "/images/gallery/gallery-07.jpeg", type: "image", width: 3000, height: 1686 },
+  { alt: "gallery 08", src: "/images/gallery/gallery-08.mp4", type: "video", width: 1280, height: 720 },
+] as const;
 
 interface ImageViewerWindowProps {
   className?: string;
@@ -54,13 +50,26 @@ export function ImageViewerWindow({ className, onClose }: ImageViewerWindowProps
       <MenuBar items={MENU_ITEMS} className="border-b-0 text-[10px]" />
 
       <div className="flex flex-col gap-0.5">
-        <div className="win98-inset relative h-[190px] w-full overflow-hidden bg-black">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={image.src}
-            alt={image.alt}
-            className="h-full w-full object-cover"
-          />
+        <div
+          className="win98-inset relative w-full overflow-hidden bg-black"
+          style={{ aspectRatio: `${image.width} / ${image.height}`, maxHeight: 480 }}
+        >
+          {image.type === "video" ? (
+            <video
+              key={image.src}
+              src={image.src}
+              controls
+              loop
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={image.src}
+              alt={image.alt}
+              className="h-full w-full object-cover"
+            />
+          )}
           <div className="absolute top-2.5 left-2.5 h-[50px] w-[50px] border border-dotted border-[#0f0]" />
         </div>
 
