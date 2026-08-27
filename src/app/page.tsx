@@ -52,7 +52,11 @@ export default function Home() {
           {/* Always-on dock: hub + console, left-aligned, stacked, not closable */}
           <div className="flex flex-col items-start gap-4 md:absolute md:top-[2%] md:left-[2%] md:z-[30]">
             <MainHubWindow className="w-full md:w-[440px]" />
-            <ConsoleWindow items={consoleItems} className="w-full md:w-[440px]" />
+            <ConsoleWindow
+              items={consoleItems}
+              bannerImageUrl="/images/banner.png"
+              className="w-full md:w-[440px]"
+            />
           </div>
 
           {open.standings && (
